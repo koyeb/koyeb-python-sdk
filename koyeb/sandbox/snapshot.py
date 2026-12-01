@@ -132,7 +132,8 @@ class Snapshot:
                 the list endpoint has no service_id query param)
             name: Filter by snapshot name
             snapshot_type: Filter by snapshot type
-            status: Filter by snapshot status
+            status: Filter by snapshot status. UPLOADING is unsupported by
+                the InstanceSnapshots API.
             limit: Maximum number of snapshots to return
             offset: Offset for pagination
             api_token: Koyeb API token
@@ -168,15 +169,19 @@ class Snapshot:
             status_param = None
             if status:
                 status_map = {
+                    SnapshotStatus.INVALID: InstanceSnapshotStatus.INSTANCE_SNAPSHOT_STATUS_INVALID,
                     SnapshotStatus.CREATING: InstanceSnapshotStatus.INSTANCE_SNAPSHOT_STATUS_CREATING,
-                    SnapshotStatus.UPLOADING: InstanceSnapshotStatus.INSTANCE_SNAPSHOT_STATUS_UPLOADING,
                     SnapshotStatus.AVAILABLE: InstanceSnapshotStatus.INSTANCE_SNAPSHOT_STATUS_AVAILABLE,
-                    SnapshotStatus.FAILED: InstanceSnapshotStatus.INSTANCE_SNAPSHOT_STATUS_FAILED,
+                    SnapshotStatus.DELETING: InstanceSnapshotStatus.INSTANCE_SNAPSHOT_STATUS_DELETING,
+                    SnapshotStatus.DELETED: InstanceSnapshotStatus.INSTANCE_SNAPSHOT_STATUS_DELETED,
+                    SnapshotStatus.FAILED: InstanceSnapshotStatus.INSTANCE_SNAPSHOT_STATUS_ERROR,
                 }
                 status_param = status_map.get(status)
+                if status_param is None:
+                    raise ValueError(f"Unsupported snapshot status: {status}")
 
             # Build kwargs, omitting None values
-            list_kwargs = {
+            list_kwargs: Dict[str, Any] = {
                 "limit": str(limit),
                 "offset": str(offset),
             }
@@ -185,7 +190,7 @@ class Snapshot:
             if type_param:
                 list_kwargs["type"] = type_param
             if status_param:
-                list_kwargs["status"] = status_param
+                list_kwargs["statuses"] = [status_param.value]
 
             reply = clients.instance_snapshots.list_instance_snapshots(**list_kwargs)
 
@@ -232,6 +237,7 @@ class Snapshot:
                 "INSTANCE_SNAPSHOT_STATUS_AVAILABLE": SnapshotStatus.AVAILABLE,
                 "INSTANCE_SNAPSHOT_STATUS_DELETING": SnapshotStatus.DELETING,
                 "INSTANCE_SNAPSHOT_STATUS_DELETED": SnapshotStatus.DELETED,
+                "INSTANCE_SNAPSHOT_STATUS_ERROR": SnapshotStatus.FAILED,
                 "INSTANCE_SNAPSHOT_STATUS_FAILED": SnapshotStatus.FAILED,
             }
             status = status_map.get(api_snapshot.status.value, SnapshotStatus.INVALID)
