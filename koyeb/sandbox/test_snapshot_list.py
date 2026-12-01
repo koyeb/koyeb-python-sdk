@@ -6,13 +6,18 @@ client-side — the list endpoint has no service_id query param.
 """
 
 import inspect
+import json
 import unittest
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+
+from urllib3 import HTTPResponse
 
 from koyeb.api.models.instance_snapshot_type import InstanceSnapshotType
-from koyeb.sandbox.snapshot import Snapshot, SnapshotType
+from koyeb.api.rest import RESTClientObject
+from koyeb.sandbox.snapshot import Snapshot, SnapshotStatus, SnapshotType
 
 
 def _api_snapshot(idx, service_id=None):
@@ -53,6 +58,36 @@ class TestSnapshotList(unittest.TestCase):
             return_value=SimpleNamespace(instance_snapshots=api),
         ):
             return Snapshot.list(api_token="tok", **kwargs)
+
+    def test_status_filters_reach_the_generated_client(self):
+        cases = (
+            (SnapshotStatus.AVAILABLE, "INSTANCE_SNAPSHOT_STATUS_AVAILABLE"),
+            (SnapshotStatus.FAILED, "INSTANCE_SNAPSHOT_STATUS_ERROR"),
+        )
+        for status, expected in cases:
+            with self.subTest(status=status), patch.object(
+                RESTClientObject,
+                "request",
+                return_value=HTTPResponse(
+                    body=json.dumps({
+                        "instance_snapshots": [{
+                            "id": "snap-1",
+                            "status": expected,
+                            "created_at": "2026-09-24T00:00:00Z",
+                        }],
+                    }).encode(),
+                    status=200,
+                ),
+            ) as request:
+                found = Snapshot.list(api_token="tok", status=status)
+                self.assertEqual([snapshot.status for snapshot in found], [status])
+                request.assert_called_once()
+                method, url = request.call_args.args
+                self.assertEqual(method, "GET")
+                self.assertEqual(
+                    parse_qs(urlsplit(url).query),
+                    {"limit": ["50"], "offset": ["0"], "statuses": [expected]},
+                )
 
     def test_filters_map_to_the_api_query(self):
         api = FakeInstanceSnapshotsApi([_api_snapshot(1)])
