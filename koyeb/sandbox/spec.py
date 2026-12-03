@@ -428,6 +428,7 @@ class SandboxSpec:
     snapshot_type: Optional["SnapshotType"] = None
     mesh_scope: Optional[MeshScope] = None
     health_checks: Optional[List[DeploymentHealthCheck]] = None
+    service_account_id: Optional[str] = None
 
     network_policy: Optional[NetworkPolicy] = field(default=None, init=False)
 
@@ -531,4 +532,6 @@ class SandboxSpec:
                 payload["definition"] = self.deployment_definition_dict()
         else:
             payload["definition"] = self.deployment_definition_dict()
+        if self.service_account_id:
+            payload["service_account_id"] = self.service_account_id
         return payload

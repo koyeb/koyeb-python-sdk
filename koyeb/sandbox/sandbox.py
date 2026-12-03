@@ -555,6 +555,7 @@ class Sandbox:
         cleanup_on_failure: bool = True,
         mesh_scope: Optional[Union[MeshScope, str]] = None,
         sidecars: Optional[List[Sidecar]] = None,
+        service_account_id: Optional[str] = None,
     ) -> Sandbox:
         """
             Create a new sandbox instance.
@@ -614,6 +615,9 @@ class Sandbox:
                     If provided, the sandbox will be initialized from this snapshot.
                     Can be either a Snapshot object (e.g., snapshot=my_snapshot) or a snapshot name/ID string (e.g., snapshot="my snapshot").
                 sandbox_secret: Optional sandbox secret to use for executor authentication. If not provided, a new one will be generated.
+                service_account_id: ID of the service account the sandbox's workload identity runs as.
+                    If None, the project's default service account is used. Sidecars always use the default.
+                    Can't be changed after creation.
 
         Returns:
                 Sandbox: A new Sandbox instance
@@ -700,6 +704,7 @@ class Sandbox:
             outbound_allowlist=outbound_allowlist,
             snapshot_id=snapshot_id,
             snapshot_type=snapshot_type,
+            service_account_id=service_account_id,
         )
 
         deadline = time.monotonic() + timeout
@@ -2150,6 +2155,7 @@ class AsyncSandbox(Sandbox):
         cleanup_on_failure: bool = True,
         mesh_scope: Optional[Union[MeshScope, str]] = None,
         sidecars: Optional[List[Sidecar]] = None,
+        service_account_id: Optional[str] = None,
     ) -> AsyncSandbox:
         """
             Create a new sandbox instance with async support.
@@ -2211,6 +2217,9 @@ class AsyncSandbox(Sandbox):
                     If provided, the sandbox will be initialized from this snapshot.
                     Can be either a Snapshot object (e.g., snapshot=my_snapshot) or a snapshot name/ID string (e.g., snapshot="my snapshot").
                 sandbox_secret: Optional sandbox secret to use for executor authentication. If not provided, a new one will be generated.
+                service_account_id: ID of the service account the sandbox's workload identity runs as.
+                    If None, the project's default service account is used. Sidecars always use the default.
+                    Can't be changed after creation.
 
         Returns:
                 AsyncSandbox: A new AsyncSandbox instance
@@ -2271,6 +2280,7 @@ class AsyncSandbox(Sandbox):
             outbound_allowlist=outbound_allowlist,
             snapshot_id=snapshot_id,
             snapshot_type=snapshot_type,
+            service_account_id=service_account_id,
         )
         sandbox_secret = spec.apply_sandbox_secret(sandbox_secret)
 

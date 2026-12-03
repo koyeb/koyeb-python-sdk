@@ -1,6 +1,7 @@
 """Pins the SandboxSpec create vocabulary: one definition of a sandbox,
 consumed by every create flow (sync and async, Sandbox and ServicePool)."""
 
+import asyncio
 import unittest
 from unittest import mock
 
@@ -117,6 +118,53 @@ class TestSandboxSpecPayloads(unittest.TestCase):
             spec.service_life_cycle(),
             {"delete_after_create": 10, "delete_after_sleep": 20},
         )
+
+    def test_service_account_id_rides_the_create_service_payload(self):
+        from koyeb.api.models.create_service import CreateService
+        from koyeb.api_async.models.create_service import (
+            CreateService as AsyncCreateService,
+        )
+
+        payload = _spec(service_account_id="sa-1").create_service_payload("app-1")
+        self.assertEqual(payload["service_account_id"], "sa-1")
+        self.assertEqual(CreateService(**payload).service_account_id, "sa-1")
+        self.assertEqual(AsyncCreateService(**payload).service_account_id, "sa-1")
+
+    def test_no_service_account_id_keeps_the_payload_unchanged(self):
+        payload = _spec().create_service_payload("app-1")
+        self.assertNotIn("service_account_id", payload)
+
+
+class TestCreateSendsServiceAccount(unittest.TestCase):
+    """Both create flows hand service_account_id to the CreateService call."""
+
+    def test_sync_create(self):
+        from koyeb.sandbox import Sandbox
+
+        clients = mock.MagicMock()
+        clients.apps.create_app.return_value.app.id = "app-1"
+        with mock.patch("koyeb.sandbox.sandbox.get_api_clients", return_value=clients):
+            Sandbox.create(api_token="tok", wait_ready=False, service_account_id="sa-1")
+        service = clients.services.create_service.call_args.kwargs["service"]
+        self.assertEqual(service.service_account_id, "sa-1")
+
+    def test_async_create(self):
+        from koyeb.sandbox import AsyncSandbox
+
+        clients = mock.MagicMock()
+        clients.apps.create_app = mock.AsyncMock()
+        clients.apps.create_app.return_value.app.id = "app-1"
+        clients.services.create_service = mock.AsyncMock()
+        with mock.patch(
+            "koyeb.sandbox.sandbox.get_async_api_clients", return_value=clients
+        ):
+            asyncio.run(
+                AsyncSandbox.create(
+                    api_token="tok", wait_ready=False, service_account_id="sa-1"
+                )
+            )
+        service = clients.services.create_service.call_args.kwargs["service"]
+        self.assertEqual(service.service_account_id, "sa-1")
 
 
 class TestSandboxSpecFailsFast(unittest.TestCase):
