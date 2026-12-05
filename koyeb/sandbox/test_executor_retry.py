@@ -369,6 +369,34 @@ class TestRunStreamingConnectRetry(unittest.TestCase):
                 list(client.run_streaming("echo hi"))
         self.assertEqual(handler.calls, 1)
 
+    def test_4xx_wrapped_with_body(self):
+        handler = _ScriptedHandler(
+            [_ScriptedHandler.response(400, json={"error": "invalid cwd"})]
+        )
+        client, handler = _make_sync_client(handler)
+        with self.assertRaises(SandboxRequestError) as cm:
+            list(client.run_streaming("echo hi"))
+        self.assertNotIsInstance(cm.exception, SandboxServiceError)
+        self.assertEqual(cm.exception.status_code, 400)
+        self.assertIn("invalid cwd", cm.exception.body)
+        self.assertEqual(handler.calls, 1)
+
+    def test_async_4xx_wrapped_with_body(self):
+        handler = _ScriptedHandler(
+            [_ScriptedHandler.response(400, json={"error": "invalid cwd"})]
+        )
+        client, handler = _make_async_client(handler)
+
+        async def run():
+            return await _collect(client.run_streaming("echo hi"))
+
+        with self.assertRaises(SandboxRequestError) as cm:
+            asyncio.run(run())
+        self.assertNotIsInstance(cm.exception, SandboxServiceError)
+        self.assertEqual(cm.exception.status_code, 400)
+        self.assertIn("invalid cwd", cm.exception.body)
+        self.assertEqual(handler.calls, 1)
+
     def test_async_connect_error_retried(self):
         handler = _ScriptedHandler(
             [_connect_error, _ScriptedHandler.response(200, content=_SSE_DONE)]
