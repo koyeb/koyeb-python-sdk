@@ -2539,6 +2539,23 @@ def _buffer_write(
     return buffered + content
 
 
+def _append_content(
+    existing: Union[str, bytes], content: Union[str, bytes], encoding: str
+) -> Union[str, bytes]:
+    """Append content to a file's existing content in "a" mode.
+
+    base64 text is decoded before joining and re-encoded once: encoded
+    chunks cannot be concatenated once the first ends with padding.
+    """
+    if encoding == "base64":
+        return base64.b64encode(
+            base64.b64decode(existing) + base64.b64decode(content)
+        ).decode("ascii")
+    if isinstance(existing, bytes) != isinstance(content, bytes):
+        raise TypeError("Cannot mix bytes and str content in append mode")
+    return existing + content
+
+
 def _buffered_body(buffered: Union[str, bytes], encoding: str) -> Union[str, bytes]:
     """write_file content for a "w" mode buffer, re-encoded once for base64."""
     if encoding == "base64":
@@ -2594,12 +2611,7 @@ class SandboxFileIO:
 
         try:
             existing = self.filesystem.read_file(self.path, encoding=self.encoding)
-            if isinstance(existing.content, bytes) and isinstance(content, bytes):
-                content = existing.content + content
-            elif isinstance(existing.content, str) and isinstance(content, str):
-                content = existing.content + content
-            else:
-                raise TypeError("Cannot mix bytes and str content in append mode")
+            content = _append_content(existing.content, content, self.encoding)
         except SandboxFileNotFoundError:
             pass
 
@@ -2678,12 +2690,7 @@ class AsyncSandboxFileIO:
             existing = await self.filesystem.read_file(
                 self.path, encoding=self.encoding
             )
-            if isinstance(existing.content, bytes) and isinstance(content, bytes):
-                content = existing.content + content
-            elif isinstance(existing.content, str) and isinstance(content, str):
-                content = existing.content + content
-            else:
-                raise TypeError("Cannot mix bytes and str content in append mode")
+            content = _append_content(existing.content, content, self.encoding)
         except SandboxFileNotFoundError:
             pass
 

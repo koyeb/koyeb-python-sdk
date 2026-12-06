@@ -358,6 +358,13 @@ class TestSandboxFileIO(unittest.TestCase):
                 handle.write(base64.b64encode(b"b"))
         self.assertEqual(client.calls[-1][:3], ("files_put", "/b", b"ab"))
 
+    def test_append_mode_base64_appends_real_bytes(self):
+        client = _FakeSyncClient(has_files_routes=True, files_read=b"ab")
+        with _fs(client) as fs:
+            with fs.open("/b", "a", encoding="base64") as handle:
+                handle.write(base64.b64encode(b"c").decode())
+        self.assertEqual(client.calls[-1][:3], ("files_put", "/b", b"abc"))
+
     def test_write_mode_close_retries_after_failed_upload(self):
         client = _FakeSyncClient(write_file=RuntimeError("boom"))
         with _fs(client) as fs:
@@ -404,6 +411,13 @@ class TestAsyncSandboxFileIO(unittest.IsolatedAsyncioTestCase):
                 await handle.write(base64.b64encode(b"a").decode())
                 await handle.write(base64.b64encode(b"b"))
         self.assertEqual(client.calls[-1][:3], ("files_put", "/b", b"ab"))
+
+    async def test_append_mode_base64_appends_real_bytes(self):
+        client = _FakeAsyncClient(has_files_routes=True, files_read=b"ab")
+        with _async_fs(client) as fs:
+            async with fs.open("/b", "a", encoding="base64") as handle:
+                await handle.write(base64.b64encode(b"c").decode())
+        self.assertEqual(client.calls[-1][:3], ("files_put", "/b", b"abc"))
 
     async def test_write_mode_close_retries_after_failed_upload(self):
         client = _FakeAsyncClient(write_file=RuntimeError("boom"))
