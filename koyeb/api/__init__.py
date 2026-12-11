@@ -5,7 +5,7 @@
 """
     Koyeb Rest API
 
-    The Koyeb API allows you to interact with the Koyeb platform in a simple, programmatic way using conventional HTTP requests. 
+    Welcome to the Koyeb API documentation.  The Koyeb API allows you to interact with the Koyeb platform in a simple, programmatic way using conventional HTTP requests. The API has predictable resource-oriented URLs, allowing you to request, retrieve and execute actions on resources efficiently.  The API returns JSON-encoded responses and uses standard HTTP response codes, and verbs.  All of the functionality available in the Koyeb Control Panel is also available via the API, allowing you to automate repetitive and complex actions as required.  All production API requests are made to:  - https://app.koyeb.com/<version>  All data is sent and received as JSON.  ## Constructing Requests  Requests are made of three components:  - Base URL: `https://app.koyeb.com` - API Version: `v1` - Resource path: `apps`  To construct a proper request, you need to format the URL as follows:  `https://app.koyeb.com/{version}/{resource}`  Example: `https://app.koyeb.com/v1/apps`  The following code is an example request to retrieve the list of Apps.  ``` $ curl -H 'Authorization: Bearer 1111-1111-1111-1111-1111' https://app.koyeb.com/v1/apps {   \"apps\": [     {       \"id\": \"e267e09d-a2ef-4672-95c7-bf88d787a274\",       \"name\": \"demo\",       \"organization_id\": \"c402bcad-d06d-4fd6-8af2-08b790c0e249\",       \"updated_at\": \"2021-04-26T08:28:59.221274Z\",       \"created_at\": \"2021-04-26T08:28:59.221274Z\",       \"domains\": [         {           \"name\": \"demo-koyeb.koyeb.app\",           \"deployment_group\": \"prod\"         }       ]     },     {       \"id\": \"e38caea5-5acb-4fec-aa65-81749546b470\",       \"name\": \"www\",       \"organization_id\": \"c402bcad-d06d-4fd6-8af2-08b790c0e249\",       \"updated_at\": \"2021-05-04T08:56:40.557792Z\",       \"created_at\": \"2021-05-04T08:56:40.557792Z\",       \"domains\": [         {           \"name\": \"www-koyeb.koyeb.app\",           \"deployment_group\": \"prod\"         }       ]     }   ],   \"limit\": 20,   \"offset\": 0,   \"count\": 2 } ```  # Authentication  The Koyeb API uses API keys to authenticate requests. You can view and manage your API keys in the Koyeb Control Panel.  Your API keys carry many privileges. Take care to keep them secure! Do not share your secret API keys in publicly accessible areas such as GitHub, Slack, client-side code, and so forth.  To make an authenticated request, include a bearer-type Authorization header containing your API key, prefixed with `Bearer `:  ``` Authorization: Bearer <your-api-key> ```  All API requests must be made over HTTPS. Calls made over plain HTTP will fail. API requests without authentication will also fail.  # Errors  We use conventional HTTP response codes to indicate the success or failure of an API request.  In general, codes in the 2xx range indicate success, codes in the 4xx range indicate an error that resulted from the provided information (e.g., a required parameter is missing, resource not found), and codes in the 5xx range indicate an error with our servers.  ## HTTP Status Code Summary  - `200 OK` - Everything worked as expected. - `400 Bad Request` - Often missing a required parameter. - `401 Unauthorized` - No valid API key provided. - `402 Request Failed` - Parameters were valid, but the request failed. - `403 Forbidden` - Insufficient privileges to access the requested resource. - `404 Not Found` - The requested item doesn't exist. - `50x` Server errors - Something went wrong on the API domain's end.  Input and output data must be valid JSON with the appropriate Content-Type header set.  ## Attributes  - code:    - `invalid_argument`: Occur when your request has invalid parameters.   - `unknown_resource`: Occur when the resource doesn't exist.   - `authentication_error`: Arise when there is a problem with authentication.   - `rate_limit_error`: Too many requests hit the API too quickly.   - `authorization_required`: You don't have sufficient right to access the resource.   - `api_error`: API errors use in case of a problem with api domain's servers (extremely uncommon).  - message:    - A human-readable error giving more details about the error  - status:    - The HTTP code returned by the server.  - fields (Optional):    - An array of parameters with a human-readable message giving more details about the error.  ## Errors responses example  Response 400 (application/json)  ``` {   \"status\": 400,   \"code\": \"invalid_argument\",   \"message\": \"Invalid argument\",   \"fields\": [     {       \"field\": \"definition.docker.image\",       \"description\": \"cannot be blank\"     }   ] } ```  Response 401 (application/json)  ``` {   \"status\": 401,   \"code\": \"authentication_error\",   \"message\": \"Request unauthenticated with bearer\" } ```  Response 403 (application/json)  ``` {   \"status\": 403,   \"code\": \"authentication_required\",   \"message\": \"You don't have the requested permission to access to resource.\" } ```   Response 404 (application/json)  ``` {   \"status\": 404,   \"code\": \"unknown_resource\",   \"message\": \"App not found\" } ```  # Pagination  All top-level API resources receive a paginated response. For instance, list Apps, list Services, and others share a standard structure, taking two parameters: limit and offset.  **Paginated request**  Requests against paginated endpoints accept two query string arguments:  * *limit*, a positive integer lower or equal to 100 to select the number of items to display. * *offset*, an integer to indicate the position to start at.  Paginated endpoints usually also accept filters to search and sort results. These filters are documented along with each endpoint documentation. 
 
     The version of the OpenAPI document: 1.0.0
     Generated by OpenAPI Generator (https://openapi-generator.tech)
@@ -14,7 +14,7 @@
 """  # noqa: E501
 
 
-__version__ = "1.7.1"
+__version__ = "1.7.2"
 
 # Define package exports
 __all__ = [
@@ -35,6 +35,7 @@ __all__ = [
     "IntercomApi",
     "LogsApi",
     "MetricsApi",
+    "ModelCatalogApi",
     "OrganizationConfirmationsApi",
     "OrganizationInvitationsApi",
     "OrganizationMembersApi",
@@ -51,12 +52,12 @@ __all__ = [
     "SearchApi",
     "SecretsApi",
     "ServicePoolsApi",
+    "ServiceViewsApi",
     "ServicesApi",
     "SessionsApi",
     "SnapshotsApi",
     "SubscriptionsApi",
     "SummaryApi",
-    "TestApi",
     "UsagesApi",
     "UsersApi",
     "ActivityApi",
@@ -73,6 +74,13 @@ __all__ = [
     "ApiKeyError",
     "ApiAttributeError",
     "ApiException",
+    "BadRequestException",
+    "NotFoundException",
+    "UnauthorizedException",
+    "ForbiddenException",
+    "ServiceException",
+    "ConflictException",
+    "UnprocessableEntityException",
     "AcceptOrganizationInvitationReply",
     "Action",
     "Activity",
@@ -87,6 +95,7 @@ __all__ = [
     "Archive",
     "ArchiveDeploymentMetadata",
     "ArchiveSource",
+    "ArchiveStatus",
     "AutoRelease",
     "AutoReleaseGroup",
     "AutocompleteReply",
@@ -164,6 +173,7 @@ __all__ = [
     "DeploymentEnv",
     "DeploymentEvent",
     "DeploymentHealthCheck",
+    "DeploymentImageVolume",
     "DeploymentInstanceType",
     "DeploymentListItem",
     "DeploymentMesh",
@@ -221,6 +231,7 @@ __all__ = [
     "GCPContainerRegistryConfiguration",
     "GRPCHealthCheck",
     "GetAppReply",
+    "GetArchiveReply",
     "GetBudgetReply",
     "GetCatalogInstanceReply",
     "GetCredentialReply",
@@ -235,6 +246,7 @@ __all__ = [
     "GetIntercomProfileReply",
     "GetMetricsReply",
     "GetMetricsReplyMetric",
+    "GetModelReply",
     "GetOAuthOptionsReply",
     "GetOrganizationInvitationReply",
     "GetOrganizationQuotasUsageReply",
@@ -293,6 +305,7 @@ __all__ = [
     "KgitproxyListRepositoriesReply",
     "KgitproxyRepository",
     "KgitproxyRepositoryProvider",
+    "KmetaGetOrganizationWorkspaceQuotasReply",
     "KsearchApp",
     "KsearchGlobalDeployment",
     "KsearchInstance",
@@ -301,11 +314,10 @@ __all__ = [
     "KsearchSearchReply",
     "KsearchService",
     "KsearchUser",
-    "KtestTestAuthReply",
-    "KtestTestAuthRequest",
     "LifecycleQuotas",
     "ListAppEventsReply",
     "ListAppsReply",
+    "ListArchivesReply",
     "ListCatalogInstancesReply",
     "ListCredentialsReply",
     "ListDatacentersReply",
@@ -316,6 +328,7 @@ __all__ = [
     "ListInstanceSnapshotEventsReply",
     "ListInstanceSnapshotsReply",
     "ListInstancesReply",
+    "ListModelsReply",
     "ListOrganizationInvitationsReply",
     "ListOrganizationMembersReply",
     "ListPaymentMethodsReply",
@@ -345,6 +358,9 @@ __all__ = [
     "Mesh",
     "MeshScope",
     "MetricName",
+    "ModelCatalogFlavor",
+    "ModelCatalogModel",
+    "ModelSource",
     "NeonPostgresDatabase",
     "NeonPostgresDatabaseDeploymentMetadata",
     "NeonPostgresDatabaseNeonDatabase",
@@ -395,6 +411,11 @@ __all__ = [
     "PublicUser",
     "QueryLogsReply",
     "QueryLogsReplyPagination",
+    "QueryServicesViewFilters",
+    "QueryServicesViewReply",
+    "QueryServicesViewSort",
+    "QueryServicesViewSortDirection",
+    "QueryServicesViewSortField",
     "QuotaUsage",
     "Quotas",
     "ReactivateOrganizationReply",
@@ -441,6 +462,19 @@ __all__ = [
     "ServiceSummary",
     "ServiceType",
     "ServiceUsage",
+    "ServiceViewActiveDeployment",
+    "ServiceViewActiveDeploymentState",
+    "ServiceViewApp",
+    "ServiceViewFacet",
+    "ServiceViewFacetKind",
+    "ServiceViewFacetValue",
+    "ServiceViewGroup",
+    "ServiceViewGroupBy",
+    "ServiceViewLatestDeployment",
+    "ServiceViewLatestDeploymentState",
+    "ServiceViewRow",
+    "ServiceViewSource",
+    "ServiceViewSourceType",
     "Snapshot",
     "SnapshotStatus",
     "SnapshotType",
@@ -525,6 +559,7 @@ from koyeb.api.api.instances_api import InstancesApi as InstancesApi
 from koyeb.api.api.intercom_api import IntercomApi as IntercomApi
 from koyeb.api.api.logs_api import LogsApi as LogsApi
 from koyeb.api.api.metrics_api import MetricsApi as MetricsApi
+from koyeb.api.api.model_catalog_api import ModelCatalogApi as ModelCatalogApi
 from koyeb.api.api.organization_confirmations_api import (
     OrganizationConfirmationsApi as OrganizationConfirmationsApi,
 )
@@ -553,12 +588,12 @@ from koyeb.api.api.repositories_api import RepositoriesApi as RepositoriesApi
 from koyeb.api.api.search_api import SearchApi as SearchApi
 from koyeb.api.api.secrets_api import SecretsApi as SecretsApi
 from koyeb.api.api.service_pools_api import ServicePoolsApi as ServicePoolsApi
+from koyeb.api.api.service_views_api import ServiceViewsApi as ServiceViewsApi
 from koyeb.api.api.services_api import ServicesApi as ServicesApi
 from koyeb.api.api.sessions_api import SessionsApi as SessionsApi
 from koyeb.api.api.snapshots_api import SnapshotsApi as SnapshotsApi
 from koyeb.api.api.subscriptions_api import SubscriptionsApi as SubscriptionsApi
 from koyeb.api.api.summary_api import SummaryApi as SummaryApi
-from koyeb.api.api.test_api import TestApi as TestApi
 from koyeb.api.api.usages_api import UsagesApi as UsagesApi
 from koyeb.api.api.users_api import UsersApi as UsersApi
 from koyeb.api.api.activity_api import ActivityApi as ActivityApi
@@ -577,6 +612,15 @@ from koyeb.api.exceptions import ApiValueError as ApiValueError
 from koyeb.api.exceptions import ApiKeyError as ApiKeyError
 from koyeb.api.exceptions import ApiAttributeError as ApiAttributeError
 from koyeb.api.exceptions import ApiException as ApiException
+from koyeb.api.exceptions import BadRequestException as BadRequestException
+from koyeb.api.exceptions import NotFoundException as NotFoundException
+from koyeb.api.exceptions import UnauthorizedException as UnauthorizedException
+from koyeb.api.exceptions import ForbiddenException as ForbiddenException
+from koyeb.api.exceptions import ServiceException as ServiceException
+from koyeb.api.exceptions import ConflictException as ConflictException
+from koyeb.api.exceptions import (
+    UnprocessableEntityException as UnprocessableEntityException,
+)
 
 # import models into sdk package
 from koyeb.api.models.accept_organization_invitation_reply import (
@@ -597,6 +641,7 @@ from koyeb.api.models.archive_deployment_metadata import (
     ArchiveDeploymentMetadata as ArchiveDeploymentMetadata,
 )
 from koyeb.api.models.archive_source import ArchiveSource as ArchiveSource
+from koyeb.api.models.archive_status import ArchiveStatus as ArchiveStatus
 from koyeb.api.models.auto_release import AutoRelease as AutoRelease
 from koyeb.api.models.auto_release_group import AutoReleaseGroup as AutoReleaseGroup
 from koyeb.api.models.autocomplete_reply import AutocompleteReply as AutocompleteReply
@@ -758,6 +803,9 @@ from koyeb.api.models.deployment_event import DeploymentEvent as DeploymentEvent
 from koyeb.api.models.deployment_health_check import (
     DeploymentHealthCheck as DeploymentHealthCheck,
 )
+from koyeb.api.models.deployment_image_volume import (
+    DeploymentImageVolume as DeploymentImageVolume,
+)
 from koyeb.api.models.deployment_instance_type import (
     DeploymentInstanceType as DeploymentInstanceType,
 )
@@ -881,6 +929,7 @@ from koyeb.api.models.gcp_container_registry_configuration import (
 )
 from koyeb.api.models.grpc_health_check import GRPCHealthCheck as GRPCHealthCheck
 from koyeb.api.models.get_app_reply import GetAppReply as GetAppReply
+from koyeb.api.models.get_archive_reply import GetArchiveReply as GetArchiveReply
 from koyeb.api.models.get_budget_reply import GetBudgetReply as GetBudgetReply
 from koyeb.api.models.get_catalog_instance_reply import (
     GetCatalogInstanceReply as GetCatalogInstanceReply,
@@ -915,6 +964,7 @@ from koyeb.api.models.get_metrics_reply import GetMetricsReply as GetMetricsRepl
 from koyeb.api.models.get_metrics_reply_metric import (
     GetMetricsReplyMetric as GetMetricsReplyMetric,
 )
+from koyeb.api.models.get_model_reply import GetModelReply as GetModelReply
 from koyeb.api.models.get_o_auth_options_reply import (
     GetOAuthOptionsReply as GetOAuthOptionsReply,
 )
@@ -1045,6 +1095,9 @@ from koyeb.api.models.kgitproxy_repository import (
 from koyeb.api.models.kgitproxy_repository_provider import (
     KgitproxyRepositoryProvider as KgitproxyRepositoryProvider,
 )
+from koyeb.api.models.kmeta_get_organization_workspace_quotas_reply import (
+    KmetaGetOrganizationWorkspaceQuotasReply as KmetaGetOrganizationWorkspaceQuotasReply,
+)
 from koyeb.api.models.ksearch_app import KsearchApp as KsearchApp
 from koyeb.api.models.ksearch_global_deployment import (
     KsearchGlobalDeployment as KsearchGlobalDeployment,
@@ -1061,17 +1114,12 @@ from koyeb.api.models.ksearch_search_reply import (
 )
 from koyeb.api.models.ksearch_service import KsearchService as KsearchService
 from koyeb.api.models.ksearch_user import KsearchUser as KsearchUser
-from koyeb.api.models.ktest_test_auth_reply import (
-    KtestTestAuthReply as KtestTestAuthReply,
-)
-from koyeb.api.models.ktest_test_auth_request import (
-    KtestTestAuthRequest as KtestTestAuthRequest,
-)
 from koyeb.api.models.lifecycle_quotas import LifecycleQuotas as LifecycleQuotas
 from koyeb.api.models.list_app_events_reply import (
     ListAppEventsReply as ListAppEventsReply,
 )
 from koyeb.api.models.list_apps_reply import ListAppsReply as ListAppsReply
+from koyeb.api.models.list_archives_reply import ListArchivesReply as ListArchivesReply
 from koyeb.api.models.list_catalog_instances_reply import (
     ListCatalogInstancesReply as ListCatalogInstancesReply,
 )
@@ -1100,6 +1148,7 @@ from koyeb.api.models.list_instance_snapshots_reply import (
 from koyeb.api.models.list_instances_reply import (
     ListInstancesReply as ListInstancesReply,
 )
+from koyeb.api.models.list_models_reply import ListModelsReply as ListModelsReply
 from koyeb.api.models.list_organization_invitations_reply import (
     ListOrganizationInvitationsReply as ListOrganizationInvitationsReply,
 )
@@ -1159,6 +1208,11 @@ from koyeb.api.models.members_summary import MembersSummary as MembersSummary
 from koyeb.api.models.mesh import Mesh as Mesh
 from koyeb.api.models.mesh_scope import MeshScope as MeshScope
 from koyeb.api.models.metric_name import MetricName as MetricName
+from koyeb.api.models.model_catalog_flavor import (
+    ModelCatalogFlavor as ModelCatalogFlavor,
+)
+from koyeb.api.models.model_catalog_model import ModelCatalogModel as ModelCatalogModel
+from koyeb.api.models.model_source import ModelSource as ModelSource
 from koyeb.api.models.neon_postgres_database import (
     NeonPostgresDatabase as NeonPostgresDatabase,
 )
@@ -1269,6 +1323,21 @@ from koyeb.api.models.query_logs_reply import QueryLogsReply as QueryLogsReply
 from koyeb.api.models.query_logs_reply_pagination import (
     QueryLogsReplyPagination as QueryLogsReplyPagination,
 )
+from koyeb.api.models.query_services_view_filters import (
+    QueryServicesViewFilters as QueryServicesViewFilters,
+)
+from koyeb.api.models.query_services_view_reply import (
+    QueryServicesViewReply as QueryServicesViewReply,
+)
+from koyeb.api.models.query_services_view_sort import (
+    QueryServicesViewSort as QueryServicesViewSort,
+)
+from koyeb.api.models.query_services_view_sort_direction import (
+    QueryServicesViewSortDirection as QueryServicesViewSortDirection,
+)
+from koyeb.api.models.query_services_view_sort_field import (
+    QueryServicesViewSortField as QueryServicesViewSortField,
+)
 from koyeb.api.models.quota_usage import QuotaUsage as QuotaUsage
 from koyeb.api.models.quotas import Quotas as Quotas
 from koyeb.api.models.reactivate_organization_reply import (
@@ -1353,6 +1422,35 @@ from koyeb.api.models.service_status import ServiceStatus as ServiceStatus
 from koyeb.api.models.service_summary import ServiceSummary as ServiceSummary
 from koyeb.api.models.service_type import ServiceType as ServiceType
 from koyeb.api.models.service_usage import ServiceUsage as ServiceUsage
+from koyeb.api.models.service_view_active_deployment import (
+    ServiceViewActiveDeployment as ServiceViewActiveDeployment,
+)
+from koyeb.api.models.service_view_active_deployment_state import (
+    ServiceViewActiveDeploymentState as ServiceViewActiveDeploymentState,
+)
+from koyeb.api.models.service_view_app import ServiceViewApp as ServiceViewApp
+from koyeb.api.models.service_view_facet import ServiceViewFacet as ServiceViewFacet
+from koyeb.api.models.service_view_facet_kind import (
+    ServiceViewFacetKind as ServiceViewFacetKind,
+)
+from koyeb.api.models.service_view_facet_value import (
+    ServiceViewFacetValue as ServiceViewFacetValue,
+)
+from koyeb.api.models.service_view_group import ServiceViewGroup as ServiceViewGroup
+from koyeb.api.models.service_view_group_by import (
+    ServiceViewGroupBy as ServiceViewGroupBy,
+)
+from koyeb.api.models.service_view_latest_deployment import (
+    ServiceViewLatestDeployment as ServiceViewLatestDeployment,
+)
+from koyeb.api.models.service_view_latest_deployment_state import (
+    ServiceViewLatestDeploymentState as ServiceViewLatestDeploymentState,
+)
+from koyeb.api.models.service_view_row import ServiceViewRow as ServiceViewRow
+from koyeb.api.models.service_view_source import ServiceViewSource as ServiceViewSource
+from koyeb.api.models.service_view_source_type import (
+    ServiceViewSourceType as ServiceViewSourceType,
+)
 from koyeb.api.models.snapshot import Snapshot as Snapshot
 from koyeb.api.models.snapshot_status import SnapshotStatus as SnapshotStatus
 from koyeb.api.models.snapshot_type import SnapshotType as SnapshotType
