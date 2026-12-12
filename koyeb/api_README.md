@@ -1,16 +1,16 @@
 # koyeb.api
-The Koyeb API allows you to interact with the Koyeb platform in a simple, programmatic way using conventional HTTP requests. 
+Welcome to the Koyeb API documentation.  The Koyeb API allows you to interact with the Koyeb platform in a simple, programmatic way using conventional HTTP requests. The API has predictable resource-oriented URLs, allowing you to request, retrieve and execute actions on resources efficiently.  The API returns JSON-encoded responses and uses standard HTTP response codes, and verbs.  All of the functionality available in the Koyeb Control Panel is also available via the API, allowing you to automate repetitive and complex actions as required.  All production API requests are made to:  - https://app.koyeb.com/<version>  All data is sent and received as JSON.  ## Constructing Requests  Requests are made of three components:  - Base URL: `https://app.koyeb.com` - API Version: `v1` - Resource path: `apps`  To construct a proper request, you need to format the URL as follows:  `https://app.koyeb.com/{version}/{resource}`  Example: `https://app.koyeb.com/v1/apps`  The following code is an example request to retrieve the list of Apps.  ``` $ curl -H 'Authorization: Bearer 1111-1111-1111-1111-1111' https://app.koyeb.com/v1/apps {   \"apps\": [     {       \"id\": \"e267e09d-a2ef-4672-95c7-bf88d787a274\",       \"name\": \"demo\",       \"organization_id\": \"c402bcad-d06d-4fd6-8af2-08b790c0e249\",       \"updated_at\": \"2021-04-26T08:28:59.221274Z\",       \"created_at\": \"2021-04-26T08:28:59.221274Z\",       \"domains\": [         {           \"name\": \"demo-koyeb.koyeb.app\",           \"deployment_group\": \"prod\"         }       ]     },     {       \"id\": \"e38caea5-5acb-4fec-aa65-81749546b470\",       \"name\": \"www\",       \"organization_id\": \"c402bcad-d06d-4fd6-8af2-08b790c0e249\",       \"updated_at\": \"2021-05-04T08:56:40.557792Z\",       \"created_at\": \"2021-05-04T08:56:40.557792Z\",       \"domains\": [         {           \"name\": \"www-koyeb.koyeb.app\",           \"deployment_group\": \"prod\"         }       ]     }   ],   \"limit\": 20,   \"offset\": 0,   \"count\": 2 } ```  # Authentication  The Koyeb API uses API keys to authenticate requests. You can view and manage your API keys in the Koyeb Control Panel.  Your API keys carry many privileges. Take care to keep them secure! Do not share your secret API keys in publicly accessible areas such as GitHub, Slack, client-side code, and so forth.  To make an authenticated request, include a bearer-type Authorization header containing your API key, prefixed with `Bearer `:  ``` Authorization: Bearer <your-api-key> ```  All API requests must be made over HTTPS. Calls made over plain HTTP will fail. API requests without authentication will also fail.  # Errors  We use conventional HTTP response codes to indicate the success or failure of an API request.  In general, codes in the 2xx range indicate success, codes in the 4xx range indicate an error that resulted from the provided information (e.g., a required parameter is missing, resource not found), and codes in the 5xx range indicate an error with our servers.  ## HTTP Status Code Summary  - `200 OK` - Everything worked as expected. - `400 Bad Request` - Often missing a required parameter. - `401 Unauthorized` - No valid API key provided. - `402 Request Failed` - Parameters were valid, but the request failed. - `403 Forbidden` - Insufficient privileges to access the requested resource. - `404 Not Found` - The requested item doesn't exist. - `50x` Server errors - Something went wrong on the API domain's end.  Input and output data must be valid JSON with the appropriate Content-Type header set.  ## Attributes  - code:    - `invalid_argument`: Occur when your request has invalid parameters.   - `unknown_resource`: Occur when the resource doesn't exist.   - `authentication_error`: Arise when there is a problem with authentication.   - `rate_limit_error`: Too many requests hit the API too quickly.   - `authorization_required`: You don't have sufficient right to access the resource.   - `api_error`: API errors use in case of a problem with api domain's servers (extremely uncommon).  - message:    - A human-readable error giving more details about the error  - status:    - The HTTP code returned by the server.  - fields (Optional):    - An array of parameters with a human-readable message giving more details about the error.  ## Errors responses example  Response 400 (application/json)  ``` {   \"status\": 400,   \"code\": \"invalid_argument\",   \"message\": \"Invalid argument\",   \"fields\": [     {       \"field\": \"definition.docker.image\",       \"description\": \"cannot be blank\"     }   ] } ```  Response 401 (application/json)  ``` {   \"status\": 401,   \"code\": \"authentication_error\",   \"message\": \"Request unauthenticated with bearer\" } ```  Response 403 (application/json)  ``` {   \"status\": 403,   \"code\": \"authentication_required\",   \"message\": \"You don't have the requested permission to access to resource.\" } ```   Response 404 (application/json)  ``` {   \"status\": 404,   \"code\": \"unknown_resource\",   \"message\": \"App not found\" } ```  # Pagination  All top-level API resources receive a paginated response. For instance, list Apps, list Services, and others share a standard structure, taking two parameters: limit and offset.  **Paginated request**  Requests against paginated endpoints accept two query string arguments:  * *limit*, a positive integer lower or equal to 100 to select the number of items to display. * *offset*, an integer to indicate the position to start at.  Paginated endpoints usually also accept filters to search and sort results. These filters are documented along with each endpoint documentation. 
 
 The `koyeb.api` package is automatically generated by the [OpenAPI Generator](https://openapi-generator.tech) project:
 
 - API version: 1.0.0
-- Package version: 1.7.1
-- Generator version: 7.27.0-SNAPSHOT
+- Package version: 1.7.2
+- Generator version: 7.29.0-SNAPSHOT
 - Build package: org.openapitools.codegen.languages.PythonClientCodegen
 
 ## Requirements.
 
-Python 3.10+
+Python 3.11+
 
 ## Installation & Usage
 
@@ -84,6 +84,9 @@ Class | Method | HTTP request | Description
 *AppsApi* | [**update_app**](koyeb/api/docs/AppsApi.md#update_app) | **PUT** /v1/apps/{id} | Update App
 *AppsApi* | [**update_app2**](koyeb/api/docs/AppsApi.md#update_app2) | **PATCH** /v1/apps/{id} | Update App
 *ArchivesApi* | [**create_archive**](koyeb/api/docs/ArchivesApi.md#create_archive) | **POST** /v1/archives | Create Archive
+*ArchivesApi* | [**delete_archive**](koyeb/api/docs/ArchivesApi.md#delete_archive) | **DELETE** /v1/archives/{id} | Delete Archive
+*ArchivesApi* | [**get_archive**](koyeb/api/docs/ArchivesApi.md#get_archive) | **GET** /v1/archives/{id} | Get Archive
+*ArchivesApi* | [**list_archives**](koyeb/api/docs/ArchivesApi.md#list_archives) | **GET** /v1/archives | List Archives
 *CatalogDatacentersApi* | [**list_datacenters**](koyeb/api/docs/CatalogDatacentersApi.md#list_datacenters) | **GET** /v1/catalog/datacenters | List datacenters
 *CatalogInstanceUsageApi* | [**list_usage**](koyeb/api/docs/CatalogInstanceUsageApi.md#list_usage) | **GET** /v1/catalog/usage | 
 *CatalogInstancesApi* | [**get_catalog_instance**](koyeb/api/docs/CatalogInstancesApi.md#get_catalog_instance) | **GET** /v1/catalog/instances/{id} | Get Instance
@@ -111,6 +114,10 @@ Class | Method | HTTP request | Description
 *DomainsApi* | [**list_domains**](koyeb/api/docs/DomainsApi.md#list_domains) | **GET** /v1/domains | List Domains
 *DomainsApi* | [**refresh_domain_status**](koyeb/api/docs/DomainsApi.md#refresh_domain_status) | **POST** /v1/domains/{id}/refresh | Refresh Domain Status
 *DomainsApi* | [**update_domain**](koyeb/api/docs/DomainsApi.md#update_domain) | **PATCH** /v1/domains/{id} | Update Domain
+*EndpointsApi* | [**create_endpoint**](koyeb/api/docs/EndpointsApi.md#create_endpoint) | **POST** /v0/endpoints | Create an inference endpoint
+*EndpointsApi* | [**delete_endpoint**](koyeb/api/docs/EndpointsApi.md#delete_endpoint) | **DELETE** /v0/endpoints/{id} | Delete an inference endpoint
+*EndpointsApi* | [**get_endpoint**](koyeb/api/docs/EndpointsApi.md#get_endpoint) | **GET** /v0/endpoints/{id} | Get an inference endpoint
+*EndpointsApi* | [**list_endpoints**](koyeb/api/docs/EndpointsApi.md#list_endpoints) | **GET** /v0/endpoints | List inference endpoints
 *InstanceSnapshotsApi* | [**create_instance_snapshot**](koyeb/api/docs/InstanceSnapshotsApi.md#create_instance_snapshot) | **POST** /v1/instance_snapshots | 
 *InstanceSnapshotsApi* | [**delete_instance_snapshot**](koyeb/api/docs/InstanceSnapshotsApi.md#delete_instance_snapshot) | **DELETE** /v1/instance_snapshots/{id} | 
 *InstanceSnapshotsApi* | [**get_instance_snapshot**](koyeb/api/docs/InstanceSnapshotsApi.md#get_instance_snapshot) | **GET** /v1/instance_snapshots/{id} | 
@@ -124,6 +131,8 @@ Class | Method | HTTP request | Description
 *LogsApi* | [**query_logs**](koyeb/api/docs/LogsApi.md#query_logs) | **GET** /v1/streams/logs/query | Query logs
 *LogsApi* | [**tail_logs**](koyeb/api/docs/LogsApi.md#tail_logs) | **GET** /v1/streams/logs/tail | Tails logs
 *MetricsApi* | [**get_metrics**](koyeb/api/docs/MetricsApi.md#get_metrics) | **GET** /v1/streams/metrics | Get Metrics
+*ModelCatalogApi* | [**get_model**](koyeb/api/docs/ModelCatalogApi.md#get_model) | **GET** /v0/model_catalog/models/{id} | Get a model of the catalog (preview)
+*ModelCatalogApi* | [**list_models**](koyeb/api/docs/ModelCatalogApi.md#list_models) | **GET** /v0/model_catalog/models | List the models of the catalog (preview)
 *OrganizationConfirmationsApi* | [**confirm_organization_action**](koyeb/api/docs/OrganizationConfirmationsApi.md#confirm_organization_action) | **POST** /v1/organization_confirmations/{id} | Confirm organization action
 *OrganizationInvitationsApi* | [**create_organization_invitation**](koyeb/api/docs/OrganizationInvitationsApi.md#create_organization_invitation) | **POST** /v1/organization_invitations | Create Organization Invitation
 *OrganizationInvitationsApi* | [**delete_organization_invitation**](koyeb/api/docs/OrganizationInvitationsApi.md#delete_organization_invitation) | **DELETE** /v1/organization_invitations/{id} | Delete Organization Invitation
@@ -180,6 +189,7 @@ Class | Method | HTTP request | Description
 *ProvisioningApi* | [**declare_stage_progress**](koyeb/api/docs/ProvisioningApi.md#declare_stage_progress) | **PATCH** /v1/provisioning/{deployment_id}/status/{stage}/{attempt} | Declare stage progress
 *ProvisioningApi* | [**declare_step_progress**](koyeb/api/docs/ProvisioningApi.md#declare_step_progress) | **PATCH** /v1/provisioning/{deployment_id}/status/{stage}/{attempt}/{step} | Declare step progress
 *QuotasApi* | [**get_organization_quotas_usage**](koyeb/api/docs/QuotasApi.md#get_organization_quotas_usage) | **GET** /v1/quotas/organizations/{organization_id}/usage | Return the organization&#39;s current quota usage alongside the plan&#39;s limits. Response is cached in Redis for 60s. Accept text/plain (or ?format&#x3D;prometheus) to receive the response rendered as Prometheus text exposition format (\&quot;koyeb_quota_&lt;x&gt;\&quot; for usage, \&quot;koyeb_quota_&lt;x&gt;_limit\&quot; for the plan limit) suitable for scraping into an external Prometheus.
+*QuotasApi* | [**get_organization_workspace_quotas**](koyeb/api/docs/QuotasApi.md#get_organization_workspace_quotas) | **GET** /v1/quotas/organizations/{organization_id}/{workspace_id}/quotas | 
 *QuotasApi* | [**review_organization_capacity**](koyeb/api/docs/QuotasApi.md#review_organization_capacity) | **POST** /v1/quotas/capacity | DEPRECATED: Review Organization Capacity
 *RegionalDeploymentsApi* | [**get_regional_deployment**](koyeb/api/docs/RegionalDeploymentsApi.md#get_regional_deployment) | **GET** /v1/regional_deployments/{id} | Get Regional Deployment
 *RegionalDeploymentsApi* | [**list_regional_deployment_events**](koyeb/api/docs/RegionalDeploymentsApi.md#list_regional_deployment_events) | **GET** /v1/regional_deployment_events | List Regional Deployment events
@@ -200,6 +210,7 @@ Class | Method | HTTP request | Description
 *ServicePoolsApi* | [**get_service_pool**](koyeb/api/docs/ServicePoolsApi.md#get_service_pool) | **GET** /v1/service_pools/{id} | Get a ServicePool
 *ServicePoolsApi* | [**list_service_pools**](koyeb/api/docs/ServicePoolsApi.md#list_service_pools) | **GET** /v1/service_pools | List ServicePools
 *ServicePoolsApi* | [**update_service_pool**](koyeb/api/docs/ServicePoolsApi.md#update_service_pool) | **PUT** /v1/service_pools/{id} | 
+*ServiceViewsApi* | [**query_services_view**](koyeb/api/docs/ServiceViewsApi.md#query_services_view) | **GET** /v1/views/services | Query the Services view
 *ServicesApi* | [**autocomplete**](koyeb/api/docs/ServicesApi.md#autocomplete) | **POST** /v1/services-autocomplete | Autocomplete definition
 *ServicesApi* | [**create_service**](koyeb/api/docs/ServicesApi.md#create_service) | **POST** /v1/services | Create Service
 *ServicesApi* | [**delete_service**](koyeb/api/docs/ServicesApi.md#delete_service) | **DELETE** /v1/services/{id} | Delete Service
@@ -225,8 +236,6 @@ Class | Method | HTTP request | Description
 *SnapshotsApi* | [**update_snapshot**](koyeb/api/docs/SnapshotsApi.md#update_snapshot) | **POST** /v1/snapshots/{id} | Update a Snapshot
 *SubscriptionsApi* | [**get_subscription**](koyeb/api/docs/SubscriptionsApi.md#get_subscription) | **GET** /v1/subscriptions/{id} | Get Subscription
 *SummaryApi* | [**get_organization_summary**](koyeb/api/docs/SummaryApi.md#get_organization_summary) | **GET** /v1/organizations/{organization_id}/summary | Get organization usage summary
-*TestApi* | [**test_anon**](koyeb/api/docs/TestApi.md#test_anon) | **GET** /v1/test/anon | Test anonymous call
-*TestApi* | [**test_auth**](koyeb/api/docs/TestApi.md#test_auth) | **POST** /v1/test/auth | Test authenticated call
 *UsagesApi* | [**get_organization_usage**](koyeb/api/docs/UsagesApi.md#get_organization_usage) | **GET** /v1/usages | Get organization usage
 *UsagesApi* | [**get_organization_usage_details**](koyeb/api/docs/UsagesApi.md#get_organization_usage_details) | **GET** /v1/usages/details | Get organization usage details
 *UsersApi* | [**delete_user**](koyeb/api/docs/UsersApi.md#delete_user) | **DELETE** /v1/users/{id} | Delete user
@@ -278,6 +287,7 @@ Class | Method | HTTP request | Description
  - [Archive](koyeb/api/docs/Archive.md)
  - [ArchiveDeploymentMetadata](koyeb/api/docs/ArchiveDeploymentMetadata.md)
  - [ArchiveSource](koyeb/api/docs/ArchiveSource.md)
+ - [ArchiveStatus](koyeb/api/docs/ArchiveStatus.md)
  - [AutoRelease](koyeb/api/docs/AutoRelease.md)
  - [AutoReleaseGroup](koyeb/api/docs/AutoReleaseGroup.md)
  - [AutocompleteReply](koyeb/api/docs/AutocompleteReply.md)
@@ -310,6 +320,8 @@ Class | Method | HTTP request | Description
  - [CreateCredentialReply](koyeb/api/docs/CreateCredentialReply.md)
  - [CreateDomain](koyeb/api/docs/CreateDomain.md)
  - [CreateDomainReply](koyeb/api/docs/CreateDomainReply.md)
+ - [CreateEndpointReply](koyeb/api/docs/CreateEndpointReply.md)
+ - [CreateEndpointRequest](koyeb/api/docs/CreateEndpointRequest.md)
  - [CreateInstanceSnapshotReply](koyeb/api/docs/CreateInstanceSnapshotReply.md)
  - [CreateInstanceSnapshotRequest](koyeb/api/docs/CreateInstanceSnapshotRequest.md)
  - [CreateOrganizationInvitationReply](koyeb/api/docs/CreateOrganizationInvitationReply.md)
@@ -355,6 +367,7 @@ Class | Method | HTTP request | Description
  - [DeploymentEnv](koyeb/api/docs/DeploymentEnv.md)
  - [DeploymentEvent](koyeb/api/docs/DeploymentEvent.md)
  - [DeploymentHealthCheck](koyeb/api/docs/DeploymentHealthCheck.md)
+ - [DeploymentImageVolume](koyeb/api/docs/DeploymentImageVolume.md)
  - [DeploymentInstanceType](koyeb/api/docs/DeploymentInstanceType.md)
  - [DeploymentListItem](koyeb/api/docs/DeploymentListItem.md)
  - [DeploymentMesh](koyeb/api/docs/DeploymentMesh.md)
@@ -400,6 +413,9 @@ Class | Method | HTTP request | Description
  - [DomainsSummary](koyeb/api/docs/DomainsSummary.md)
  - [EgressPolicy](koyeb/api/docs/EgressPolicy.md)
  - [EgressPolicyMode](koyeb/api/docs/EgressPolicyMode.md)
+ - [Endpoint](koyeb/api/docs/Endpoint.md)
+ - [EndpointEnv](koyeb/api/docs/EndpointEnv.md)
+ - [EndpointStatus](koyeb/api/docs/EndpointStatus.md)
  - [Env](koyeb/api/docs/Env.md)
  - [Error](koyeb/api/docs/Error.md)
  - [ErrorField](koyeb/api/docs/ErrorField.md)
@@ -412,6 +428,7 @@ Class | Method | HTTP request | Description
  - [GCPContainerRegistryConfiguration](koyeb/api/docs/GCPContainerRegistryConfiguration.md)
  - [GRPCHealthCheck](koyeb/api/docs/GRPCHealthCheck.md)
  - [GetAppReply](koyeb/api/docs/GetAppReply.md)
+ - [GetArchiveReply](koyeb/api/docs/GetArchiveReply.md)
  - [GetBudgetReply](koyeb/api/docs/GetBudgetReply.md)
  - [GetCatalogInstanceReply](koyeb/api/docs/GetCatalogInstanceReply.md)
  - [GetCredentialReply](koyeb/api/docs/GetCredentialReply.md)
@@ -419,6 +436,7 @@ Class | Method | HTTP request | Description
  - [GetDeploymentScalingReply](koyeb/api/docs/GetDeploymentScalingReply.md)
  - [GetDeploymentScalingReplyItem](koyeb/api/docs/GetDeploymentScalingReplyItem.md)
  - [GetDomainReply](koyeb/api/docs/GetDomainReply.md)
+ - [GetEndpointReply](koyeb/api/docs/GetEndpointReply.md)
  - [GetGithubInstallationReply](koyeb/api/docs/GetGithubInstallationReply.md)
  - [GetIdenfyTokenReply](koyeb/api/docs/GetIdenfyTokenReply.md)
  - [GetInstanceReply](koyeb/api/docs/GetInstanceReply.md)
@@ -426,6 +444,7 @@ Class | Method | HTTP request | Description
  - [GetIntercomProfileReply](koyeb/api/docs/GetIntercomProfileReply.md)
  - [GetMetricsReply](koyeb/api/docs/GetMetricsReply.md)
  - [GetMetricsReplyMetric](koyeb/api/docs/GetMetricsReplyMetric.md)
+ - [GetModelReply](koyeb/api/docs/GetModelReply.md)
  - [GetOAuthOptionsReply](koyeb/api/docs/GetOAuthOptionsReply.md)
  - [GetOrganizationInvitationReply](koyeb/api/docs/GetOrganizationInvitationReply.md)
  - [GetOrganizationQuotasUsageReply](koyeb/api/docs/GetOrganizationQuotasUsageReply.md)
@@ -484,6 +503,7 @@ Class | Method | HTTP request | Description
  - [KgitproxyListRepositoriesReply](koyeb/api/docs/KgitproxyListRepositoriesReply.md)
  - [KgitproxyRepository](koyeb/api/docs/KgitproxyRepository.md)
  - [KgitproxyRepositoryProvider](koyeb/api/docs/KgitproxyRepositoryProvider.md)
+ - [KmetaGetOrganizationWorkspaceQuotasReply](koyeb/api/docs/KmetaGetOrganizationWorkspaceQuotasReply.md)
  - [KsearchApp](koyeb/api/docs/KsearchApp.md)
  - [KsearchGlobalDeployment](koyeb/api/docs/KsearchGlobalDeployment.md)
  - [KsearchInstance](koyeb/api/docs/KsearchInstance.md)
@@ -492,21 +512,22 @@ Class | Method | HTTP request | Description
  - [KsearchSearchReply](koyeb/api/docs/KsearchSearchReply.md)
  - [KsearchService](koyeb/api/docs/KsearchService.md)
  - [KsearchUser](koyeb/api/docs/KsearchUser.md)
- - [KtestTestAuthReply](koyeb/api/docs/KtestTestAuthReply.md)
- - [KtestTestAuthRequest](koyeb/api/docs/KtestTestAuthRequest.md)
  - [LifecycleQuotas](koyeb/api/docs/LifecycleQuotas.md)
  - [ListAppEventsReply](koyeb/api/docs/ListAppEventsReply.md)
  - [ListAppsReply](koyeb/api/docs/ListAppsReply.md)
+ - [ListArchivesReply](koyeb/api/docs/ListArchivesReply.md)
  - [ListCatalogInstancesReply](koyeb/api/docs/ListCatalogInstancesReply.md)
  - [ListCredentialsReply](koyeb/api/docs/ListCredentialsReply.md)
  - [ListDatacentersReply](koyeb/api/docs/ListDatacentersReply.md)
  - [ListDeploymentEventsReply](koyeb/api/docs/ListDeploymentEventsReply.md)
  - [ListDeploymentsReply](koyeb/api/docs/ListDeploymentsReply.md)
  - [ListDomainsReply](koyeb/api/docs/ListDomainsReply.md)
+ - [ListEndpointsReply](koyeb/api/docs/ListEndpointsReply.md)
  - [ListInstanceEventsReply](koyeb/api/docs/ListInstanceEventsReply.md)
  - [ListInstanceSnapshotEventsReply](koyeb/api/docs/ListInstanceSnapshotEventsReply.md)
  - [ListInstanceSnapshotsReply](koyeb/api/docs/ListInstanceSnapshotsReply.md)
  - [ListInstancesReply](koyeb/api/docs/ListInstancesReply.md)
+ - [ListModelsReply](koyeb/api/docs/ListModelsReply.md)
  - [ListOrganizationInvitationsReply](koyeb/api/docs/ListOrganizationInvitationsReply.md)
  - [ListOrganizationMembersReply](koyeb/api/docs/ListOrganizationMembersReply.md)
  - [ListPaymentMethodsReply](koyeb/api/docs/ListPaymentMethodsReply.md)
@@ -536,6 +557,9 @@ Class | Method | HTTP request | Description
  - [Mesh](koyeb/api/docs/Mesh.md)
  - [MeshScope](koyeb/api/docs/MeshScope.md)
  - [MetricName](koyeb/api/docs/MetricName.md)
+ - [ModelCatalogFlavor](koyeb/api/docs/ModelCatalogFlavor.md)
+ - [ModelCatalogModel](koyeb/api/docs/ModelCatalogModel.md)
+ - [ModelSource](koyeb/api/docs/ModelSource.md)
  - [NeonPostgresDatabase](koyeb/api/docs/NeonPostgresDatabase.md)
  - [NeonPostgresDatabaseDeploymentMetadata](koyeb/api/docs/NeonPostgresDatabaseDeploymentMetadata.md)
  - [NeonPostgresDatabaseNeonDatabase](koyeb/api/docs/NeonPostgresDatabaseNeonDatabase.md)
@@ -586,6 +610,11 @@ Class | Method | HTTP request | Description
  - [PublicUser](koyeb/api/docs/PublicUser.md)
  - [QueryLogsReply](koyeb/api/docs/QueryLogsReply.md)
  - [QueryLogsReplyPagination](koyeb/api/docs/QueryLogsReplyPagination.md)
+ - [QueryServicesViewFilters](koyeb/api/docs/QueryServicesViewFilters.md)
+ - [QueryServicesViewReply](koyeb/api/docs/QueryServicesViewReply.md)
+ - [QueryServicesViewSort](koyeb/api/docs/QueryServicesViewSort.md)
+ - [QueryServicesViewSortDirection](koyeb/api/docs/QueryServicesViewSortDirection.md)
+ - [QueryServicesViewSortField](koyeb/api/docs/QueryServicesViewSortField.md)
  - [QuotaUsage](koyeb/api/docs/QuotaUsage.md)
  - [Quotas](koyeb/api/docs/Quotas.md)
  - [ReactivateOrganizationReply](koyeb/api/docs/ReactivateOrganizationReply.md)
@@ -632,6 +661,19 @@ Class | Method | HTTP request | Description
  - [ServiceSummary](koyeb/api/docs/ServiceSummary.md)
  - [ServiceType](koyeb/api/docs/ServiceType.md)
  - [ServiceUsage](koyeb/api/docs/ServiceUsage.md)
+ - [ServiceViewActiveDeployment](koyeb/api/docs/ServiceViewActiveDeployment.md)
+ - [ServiceViewActiveDeploymentState](koyeb/api/docs/ServiceViewActiveDeploymentState.md)
+ - [ServiceViewApp](koyeb/api/docs/ServiceViewApp.md)
+ - [ServiceViewFacet](koyeb/api/docs/ServiceViewFacet.md)
+ - [ServiceViewFacetKind](koyeb/api/docs/ServiceViewFacetKind.md)
+ - [ServiceViewFacetValue](koyeb/api/docs/ServiceViewFacetValue.md)
+ - [ServiceViewGroup](koyeb/api/docs/ServiceViewGroup.md)
+ - [ServiceViewGroupBy](koyeb/api/docs/ServiceViewGroupBy.md)
+ - [ServiceViewLatestDeployment](koyeb/api/docs/ServiceViewLatestDeployment.md)
+ - [ServiceViewLatestDeploymentState](koyeb/api/docs/ServiceViewLatestDeploymentState.md)
+ - [ServiceViewRow](koyeb/api/docs/ServiceViewRow.md)
+ - [ServiceViewSource](koyeb/api/docs/ServiceViewSource.md)
+ - [ServiceViewSourceType](koyeb/api/docs/ServiceViewSourceType.md)
  - [Snapshot](koyeb/api/docs/Snapshot.md)
  - [SnapshotStatus](koyeb/api/docs/SnapshotStatus.md)
  - [SnapshotType](koyeb/api/docs/SnapshotType.md)
