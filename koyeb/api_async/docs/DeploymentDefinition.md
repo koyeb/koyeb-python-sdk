@@ -21,10 +21,14 @@ Name | Type | Description | Notes
 **skip_cache** | **bool** |  | [optional] 
 **mesh** | [**DeploymentMesh**](DeploymentMesh.md) |  | [optional] [default to DeploymentMesh.DEPLOYMENT_MESH_AUTO]
 **network_policy** | [**NetworkPolicy**](NetworkPolicy.md) |  | [optional] 
+**kill_timeout_secs** | **int** |  | [optional] 
+**container_runtime** | **str** | Container runtime of the workload: \&quot;runc\&quot;, \&quot;kata\&quot; or \&quot;gvisor\&quot;. Empty means the region default runtime. \&quot;runc\&quot; is the cluster default runtime. | [optional] 
+**image_volumes** | [**List[DeploymentImageVolume]**](DeploymentImageVolume.md) | Read-only OCI image volumes. Set only when the model catalog renders an INFERENCE deployment; the public API refuses them. | [optional] 
 **docker** | [**DockerSource**](DockerSource.md) |  | [optional] 
 **git** | [**GitSource**](GitSource.md) |  | [optional] 
 **database** | [**DatabaseSource**](DatabaseSource.md) |  | [optional] 
 **archive** | [**ArchiveSource**](ArchiveSource.md) |  | [optional] 
+**model** | [**ModelSource**](ModelSource.md) |  | [optional] 
 
 ## Example
 

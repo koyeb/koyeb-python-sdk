@@ -13,11 +13,13 @@ from koyeb.api.api.credentials_api import CredentialsApi
 from koyeb.api.api.deployments_api import DeploymentsApi
 from koyeb.api.api.docker_helper_api import DockerHelperApi
 from koyeb.api.api.domains_api import DomainsApi
+from koyeb.api.api.endpoints_api import EndpointsApi
 from koyeb.api.api.instance_snapshots_api import InstanceSnapshotsApi
 from koyeb.api.api.instances_api import InstancesApi
 from koyeb.api.api.intercom_api import IntercomApi
 from koyeb.api.api.logs_api import LogsApi
 from koyeb.api.api.metrics_api import MetricsApi
+from koyeb.api.api.model_catalog_api import ModelCatalogApi
 from koyeb.api.api.organization_confirmations_api import OrganizationConfirmationsApi
 from koyeb.api.api.organization_invitations_api import OrganizationInvitationsApi
 from koyeb.api.api.organization_members_api import OrganizationMembersApi
@@ -34,12 +36,12 @@ from koyeb.api.api.repositories_api import RepositoriesApi
 from koyeb.api.api.search_api import SearchApi
 from koyeb.api.api.secrets_api import SecretsApi
 from koyeb.api.api.service_pools_api import ServicePoolsApi
+from koyeb.api.api.service_views_api import ServiceViewsApi
 from koyeb.api.api.services_api import ServicesApi
 from koyeb.api.api.sessions_api import SessionsApi
 from koyeb.api.api.snapshots_api import SnapshotsApi
 from koyeb.api.api.subscriptions_api import SubscriptionsApi
 from koyeb.api.api.summary_api import SummaryApi
-from koyeb.api.api.test_api import TestApi
 from koyeb.api.api.usages_api import UsagesApi
 from koyeb.api.api.users_api import UsersApi
 from koyeb.api.api.activity_api import ActivityApi
