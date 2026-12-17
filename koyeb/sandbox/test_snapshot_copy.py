@@ -137,8 +137,8 @@ class TestCopySingleFile(SnapshotCopyTestCase):
             stub.calls.append(("snapshot", kw["name"]))
             return types.SimpleNamespace(operations=None)
 
-        def _exec(command, timeout=None):
-            stub.calls.append(("exec", command))
+        def _exec(command, cwd=None, timeout=None):
+            stub.calls.append(("exec", command, cwd))
             return types.SimpleNamespace(success=True)
 
         stub.snapshot = _snapshot
@@ -157,7 +157,7 @@ class TestCopySingleFile(SnapshotCopyTestCase):
             [
                 ("mkdir", "/w"),
                 ("write_file", "/w/req.txt", "text", "utf-8"),
-                ("sync", source, "dst"),
+                ("sync", source, "/w/dst"),
             ],
         )
         self.assertEqual(
@@ -165,13 +165,13 @@ class TestCopySingleFile(SnapshotCopyTestCase):
             [
                 "set_workdir: /w",
                 "create_file: /w/req.txt",
-                f"copy: {source} -> dst",
+                f"copy: {source} -> /w/dst",
                 "run: echo hi",
             ],
         )
         self.assertEqual(
             stub.calls,
-            [("exec", "echo hi"), ("snapshot", "snap"), ("delete",)],
+            [("exec", "echo hi", "/w"), ("snapshot", "snap"), ("delete",)],
         )
 
     def test_build_failed_command_raises(self):

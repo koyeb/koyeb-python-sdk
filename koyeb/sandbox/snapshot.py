@@ -7,6 +7,7 @@ Koyeb Sandbox Snapshot - Snapshot functionality for Koyeb sandboxes
 from __future__ import annotations
 
 import os
+import posixpath
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -16,6 +17,7 @@ from typing import Any, ClassVar, Dict, List, Optional, Union
 from .sandbox import Sandbox
 from .clients import get_api_clients
 from .errors import MissingApiTokenError, SandboxError
+from .filesystem import SandboxFileExistsError
 
 
 class SnapshotType(Enum):
@@ -447,27 +449,43 @@ class DeclarativeSnapshot:
         self._copy_ops.append((src, dst))
         return self
 
+    def _resolve_path(self, path: str) -> str:
+        """Resolve a sandbox path against workdir when workdir is set and path is relative."""
+        if self._workdir and not posixpath.isabs(path):
+            return posixpath.normpath(posixpath.join(self._workdir, path))
+        return path
+
     def _apply_operations(self) -> None:
         """Apply the declared recipe onto the live builder sandbox."""
         # Apply working directory
         if self._workdir:
             self._operations.append(f"set_workdir: {self._workdir}")
-            self._builder_sandbox.filesystem.mkdir(self._workdir)
+            try:
+                self._builder_sandbox.filesystem.mkdir(self._workdir)
+            except SandboxFileExistsError:
+                pass
 
         # Write files
         for path, content in self._files.items():
-            self._operations.append(f"create_file: {path}")
-            self._builder_sandbox.filesystem.write_file(path, content)
+            resolved_path = self._resolve_path(path)
+            self._operations.append(f"create_file: {resolved_path}")
+            self._builder_sandbox.filesystem.write_file(resolved_path, content)
 
         # Copy local files/directories
         for src, dst in self._copy_ops:
-            self._operations.append(f"copy: {src} -> {dst}")
-            self._copy(src, dst)
+            resolved_dst = self._resolve_path(dst)
+            self._operations.append(f"copy: {src} -> {resolved_dst}")
+            self._copy(src, resolved_dst)
 
         # Run commands
         for command in self._commands:
             self._operations.append(f"run: {command}")
-            result = self._builder_sandbox.exec(command, timeout=300)
+            if self._workdir:
+                result = self._builder_sandbox.exec(
+                    command, cwd=self._workdir, timeout=300
+                )
+            else:
+                result = self._builder_sandbox.exec(command, timeout=300)
             if not result.success:
                 raise SandboxError(
                     f"Command failed: {command}\nstdout: {result.stdout}\nstderr: {result.stderr}"
