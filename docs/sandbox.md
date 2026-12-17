@@ -202,7 +202,8 @@ def create(cls,
            sandbox_secret: Optional[str] = None,
            cleanup_on_failure: bool = True,
            mesh_scope: Optional[Union[MeshScope, str]] = None,
-           sidecars: Optional[List[Sidecar]] = None) -> Sandbox
+           sidecars: Optional[List[Sidecar]] = None,
+           service_account_id: Optional[str] = None) -> Sandbox
 ```
 
 Create a new sandbox instance.
@@ -263,6 +264,9 @@ Create a new sandbox instance.
   If provided, the sandbox will be initialized from this snapshot.
   Can be either a Snapshot object (e.g., snapshot=my_snapshot) or a snapshot name/ID string (e.g., snapshot="my snapshot").
 - `sandbox_secret` - Optional sandbox secret to use for executor authentication. If not provided, a new one will be generated.
+- `service_account_id` - ID of the service account the sandbox's workload identity runs as.
+  If None, the project's default service account is used. Sidecars always use the default.
+  Can't be changed after creation.
   
 
 **Returns**:
@@ -991,7 +995,8 @@ async def create(cls,
                  sandbox_secret: Optional[str] = None,
                  cleanup_on_failure: bool = True,
                  mesh_scope: Optional[Union[MeshScope, str]] = None,
-                 sidecars: Optional[List[Sidecar]] = None) -> AsyncSandbox
+                 sidecars: Optional[List[Sidecar]] = None,
+                 service_account_id: Optional[str] = None) -> AsyncSandbox
 ```
 
 Create a new sandbox instance with async support.
@@ -1054,6 +1059,9 @@ Create a new sandbox instance with async support.
   If provided, the sandbox will be initialized from this snapshot.
   Can be either a Snapshot object (e.g., snapshot=my_snapshot) or a snapshot name/ID string (e.g., snapshot="my snapshot").
 - `sandbox_secret` - Optional sandbox secret to use for executor authentication. If not provided, a new one will be generated.
+- `service_account_id` - ID of the service account the sandbox's workload identity runs as.
+  If None, the project's default service account is used. Sidecars always use the default.
+  Can't be changed after creation.
   
 
 **Returns**:
