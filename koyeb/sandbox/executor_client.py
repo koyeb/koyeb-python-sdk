@@ -495,13 +495,9 @@ class SandboxClient:
         )
         try:
             with self._open_stream(request, expires_at) as response:
-                if response.status_code >= 500:
+                if response.status_code >= 400:
                     response.read()
-                    raise SandboxServiceError(
-                        status_code=response.status_code,
-                        message=response.text,
-                    )
-                response.raise_for_status()
+                    _raise_for_status(response)
                 for line in response.iter_lines():
                     if expires_at is not None and time.monotonic() >= expires_at:
                         raise _command_timed_out(timeout)
@@ -1447,13 +1443,9 @@ class AsyncSandboxClient:
         )
         try:
             async with self._open_stream(request, expires_at) as response:
-                if response.status_code >= 500:
+                if response.status_code >= 400:
                     await response.aread()
-                    raise SandboxServiceError(
-                        status_code=response.status_code,
-                        message=response.text,
-                    )
-                response.raise_for_status()
+                    _raise_for_status(response)
                 lines = response.aiter_lines()
                 while True:
                     try:
