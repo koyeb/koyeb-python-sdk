@@ -24,6 +24,7 @@ Name | Type | Description | Notes
 **service_types** | **List[str]** |  | [optional] 
 **volumes_enabled** | **bool** |  | [optional] 
 **light_sleep_enabled** | **bool** |  | [optional] 
+**container_runtimes** | **List[str]** | The container runtimes allowed for this instance type, in preference order. Only populated when the runtime-choice feature is enabled, and only for instance types that narrow the region defaults. | [optional] 
 
 ## Example
 
