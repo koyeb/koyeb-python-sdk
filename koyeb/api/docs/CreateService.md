@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **instance_snapshot_id** | **str** |  | [optional] 
 **name** | **str** |  | [optional] 
 **service_account_id** | **str** | (Optional) The Albe service account ID to associate with the service. Immutable after creation. | [optional] 
+**provisioning_only_service_account** | **bool** | (Optional) When true, the service account token is mounted only in the init container that fetches secrets at startup; the app and build containers don&#39;t get it. Requires service_account_id. Can&#39;t be changed after creation. | [optional] 
 
 ## Example
 
