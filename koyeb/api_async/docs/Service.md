@@ -27,6 +27,7 @@ Name | Type | Description | Notes
 **state** | [**ServiceState**](ServiceState.md) |  | [optional] 
 **life_cycle** | [**ServiceLifeCycle**](ServiceLifeCycle.md) |  | [optional] 
 **service_account_id** | **str** |  | [optional] 
+**provisioning_only_service_account** | **bool** | When true, the service account token is mounted only in the init container that fetches secrets at startup; the app and build containers don&#39;t get it. Can&#39;t be changed after creation. | [optional] 
 
 ## Example
 
